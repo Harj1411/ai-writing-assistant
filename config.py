@@ -146,8 +146,27 @@ def load_dotenv_file(path: Path = DEFAULT_ENV_PATH, override: bool = False) -> D
     return loaded
 
 
+def _get_streamlit_secret(name: str) -> Optional[str]:
+    """Read an optional key from Streamlit Cloud secrets without failing outside Streamlit."""
+    import sys
+
+    st = sys.modules.get("streamlit")
+    if st is None:
+        return None
+    try:
+        runtime = getattr(st, "runtime", None)
+        if runtime is not None and not runtime.exists():
+            return None
+        value = st.secrets.get(name)
+        if value:
+            return str(value).strip()
+    except Exception:
+        return None
+    return None
+
+
 def get_api_key(provider: str, explicit_key: Optional[str] = None) -> Optional[str]:
-    """Resolve an API key from explicit input or environment variables."""
+    """Resolve an API key from explicit input, environment variables, or Streamlit secrets."""
     if explicit_key and explicit_key.strip():
         cleaned = explicit_key.strip()
         if len(cleaned) >= 2 and cleaned[0] == cleaned[-1] and cleaned[0] in ('"', "'"):
@@ -156,9 +175,14 @@ def get_api_key(provider: str, explicit_key: Optional[str] = None) -> Optional[s
 
     provider_key = provider.strip().lower()
     if provider_key == PROVIDER_GEMINI:
-        return (os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or "").strip() or None
+        for env_name in ("GEMINI_API_KEY", "GOOGLE_API_KEY"):
+            val = (os.getenv(env_name) or _get_streamlit_secret(env_name) or "").strip()
+            if val:
+                return val
+        return None
     if provider_key == PROVIDER_OPENAI:
-        return (os.getenv("OPENAI_API_KEY") or "").strip() or None
+        val = (os.getenv("OPENAI_API_KEY") or _get_streamlit_secret("OPENAI_API_KEY") or "").strip()
+        return val or None
     raise ValueError(f"Unsupported provider: {provider!r}. Expected one of {SUPPORTED_PROVIDERS}.")
 
 

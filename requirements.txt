@@ -1,0 +1,4 @@
+streamlit>=1.36.0
+google-genai>=1.0.0
+# Optional — OpenAI works out of the box via REST without installing this SDK:
+# openai>=1.40.0

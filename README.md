@@ -1,7 +1,10 @@
 # ✍️ AI Writing Assistant
 
+[![Live App](https://img.shields.io/badge/Live%20App-Try%20It%20Now-FF4B4B?logo=streamlit&logoColor=white)](https://aiwritingassistencee.streamlit.app/)
 [![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=Harj1411/ai-writing-assistant&branch=main&mainModule=app.py)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+> **Live Demo:** https://aiwritingassistencee.streamlit.app/ — open it in any browser and enter your Gemini or OpenAI API key in the sidebar (session-only).
 
 A public, open-source Python application powered by the **Google Gemini** or **OpenAI** API with curated prompt templates for **blog writing**, **email drafting**, **code explanation**, and **social media posts**, plus **temperature controls**, **multi-format output**, **export**, and **draft history**.
 
